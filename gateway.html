@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Loading…</title>
+  <style>
+    body {
+      background: #000;
+      color: #0ff;
+      font-family: monospace;
+      text-align: center;
+      padding-top: 20vh;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Loading Repository…</h2>
+
+<script>
+// -----------------------------------------
+// 1. DETECT THIS FILE'S REPO NAME
+// -----------------------------------------
+const rawSegments = window.location.pathname.split("/").filter(Boolean);
+
+// Remove trailing filename (e.g. index.html) if present so directory paths like /AI/ work too
+if (rawSegments.length && /\.[a-z0-9]+$/i.test(rawSegments[rawSegments.length - 1])) {
+  rawSegments.pop();
+}
+
+// Now the last segment is ALWAYS the repo folder (e.g. "AI", "Constellation", "AVIS-DATALAKE")
+const repo_name = rawSegments[rawSegments.length - 1] || "mercwar";
+
+// -----------------------------------------
+// 2. LOCAL MODE SWITCH
+// -----------------------------------------
+const LOCAL_MODE = window.location.protocol === "file:";
+
+const git_url = LOCAL_MODE
+  ? "../../"
+  : "https://mercwar.github.io/";
+
+// -----------------------------------------
+// 3. CLEAN URL JOINER (NO DOUBLE SLASHES)
+// -----------------------------------------
+function joinURL(base, path) {
+  return base.replace(/\/+$/, "") + "/" + path.replace(/^\/+/, "");
+}
+
+// -----------------------------------------
+// 4. BUILD FINAL REDIRECT URL
+// -----------------------------------------
+const clean_url =
+  joinURL(git_url, "Constellation/LIVE/index.html") +
+  `?index=${encodeURIComponent(repo_name)}`;
+
+// -----------------------------------------
+// 5. REDIRECT
+// -----------------------------------------
+window.location.replace(clean_url);
+</script>
+
+</body>
+</html>

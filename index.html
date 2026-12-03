@@ -21,22 +21,22 @@
 // -----------------------------------------
 // 1. DETECT THIS FILE'S REPO NAME
 // -----------------------------------------
-const path = window.location.pathname.split("/").filter(Boolean);
+const rawSegments = window.location.pathname.split("/").filter(Boolean);
 
-// Example paths:
-//   /Mercwar/index.html          → repo = Mercwar
-//   /Constellation/index.html    → repo = Constellation
-//   ../../Mercwar/index.html     → repo = Mercwar
+// Remove trailing filename (e.g. index.html) if present so directory paths like /AI/ work too
+if (rawSegments.length && /\.[a-z0-9]+$/i.test(rawSegments[rawSegments.length - 1])) {
+  rawSegments.pop();
+}
 
-// Repo name is ALWAYS the folder BEFORE this file
-const repo_name = path[path.length - 2] || "mercwar";
+// Now the last segment is ALWAYS the repo folder (e.g. "AI", "Constellation", "AVIS-DATALAKE")
+const repo_name = rawSegments[rawSegments.length - 1] || "mercwar";
 
 // -----------------------------------------
 // 2. LOCAL MODE SWITCH
 // -----------------------------------------
-const LOCAL_MODE = false;
+const LOCAL_MODE = window.location.protocol === "file:";
 
-let git_url = LOCAL_MODE
+const git_url = LOCAL_MODE
   ? "../../"
   : "https://mercwar.github.io/";
 
@@ -49,16 +49,15 @@ function joinURL(base, path) {
 
 // -----------------------------------------
 // 4. BUILD FINAL REDIRECT URL
-// LIVE is ALWAYS inside Constellation
 // -----------------------------------------
 const clean_url =
   joinURL(git_url, "Constellation/LIVE/index.html") +
-  `?index=${repo_name}`;
+  `?index=${encodeURIComponent(repo_name)}`;
 
 // -----------------------------------------
 // 5. REDIRECT
 // -----------------------------------------
-window.location.href = clean_url;
+window.location.replace(clean_url);
 </script>
 
 </body>
